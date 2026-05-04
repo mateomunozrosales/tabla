@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soundboard Premium - Sudáfrica 2010</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Outfit:wght@400;700;900&display=swap');
+
+        :root {
+            --za-green: #007749;
+            --za-red: #E03C31;
+            --za-yellow: #FFB81C;
+            --za-blue: #001489;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #1a1a1a, #000);
+            min-height: 100vh;
+            font-family: 'Outfit', sans-serif;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.4), transparent);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 400px;
+            z-index: -1;
+        }
+
+        .sound-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sound-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--za-red), var(--za-yellow), var(--za-green));
+            opacity: 0.5;
+        }
+
+        .sound-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .sound-card:active {
+            transform: scale(0.92);
+        }
+
+        .playing {
+            border-color: var(--za-yellow) !important;
+            background: rgba(255, 184, 28, 0.15) !important;
+            box-shadow: 0 0 30px rgba(255, 184, 28, 0.3);
+        }
+
+        .playing .play-icon {
+            color: var(--za-yellow);
+            animation: bounce 0.6s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: scale(1); }
+            to { transform: scale(1.3); }
+        }
+
+        .vuvuzela-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.15;
+            z-index: -1;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M54.62 9.78L5.38 50.22' stroke='%23fff' stroke-width='1' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        .custom-title {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff 30%, var(--za-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .progress-ring {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 20px;
+            height: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .playing .progress-ring {
+            opacity: 1;
+        }
+
+        .error-btn {
+            border-color: #ef4444 !important;
+            opacity: 0.7;
+        }
+
+        .loading-pulse {
+            animation: pulse-bg 1.5s infinite;
+        }
+
+        @keyframes pulse-bg {
+            0% { background: rgba(255, 255, 255, 0.05); }
+            50% { background: rgba(255, 255, 255, 0.1); }
+            100% { background: rgba(255, 255, 255, 0.05); }
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+    <div class="hero-gradient"></div>
+    <div class="vuvuzela-pattern"></div>
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Encabezado -->
+        <header class="text-center mb-16 relative">
+            <div class="inline-block px-4 py-1 mb-4 rounded-full bg-white/10 border border-white/20 text-xs font-bold tracking-widest uppercase">
+                Edición Coleccionista ⚽
+            </div>
+            <h1 class="text-7xl md:text-8xl font-black mb-4 custom-title drop-shadow-2xl">
+                SOUTH AFRICA 2010
+            </h1>
+            <p class="text-gray-400 font-medium max-w-md mx-auto leading-relaxed">
+                Revive los momentos más legendarios, memes y el espíritu del mundial.
+            </p>
+        </header>
+
+        <!-- Barra de herramientas -->
+        <div class="sticky top-6 z-50 mb-12">
+            <div class="bg-black/60 backdrop-blur-2xl rounded-3xl p-4 border border-white/10 shadow-2xl flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-6 px-4">
+                    <div class="flex items-center gap-4">
+                        <span class="text-xl opacity-70">🔉</span>
+                        <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="0.7" 
+                               class="w-32 md:w-48 h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-yellow-400">
+                        <span id="volPercent" class="font-mono font-bold text-yellow-400 w-10 text-sm">70%</span>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2">
+                    <button onclick="stopAll()" class="group bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-2xl font-bold transition-all flex items-center gap-2 shadow-lg">
+                        PARAR TODO
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rejilla de sonidos -->
+        <div id="soundGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+
+        <footer class="mt-24 pt-12 border-t border-white/5 text-center">
+            <div class="flex justify-center gap-2 mb-4">
+                <div class="w-4 h-1 bg-red-600 rounded"></div>
+                <div class="w-4 h-1 bg-yellow-500 rounded"></div>
+                <div class="w-4 h-1 bg-green-600 rounded"></div>
+            </div>
+            <p class="text-white/40 text-xs uppercase tracking-widest font-bold">
+                Waka Waka • © 2026 Soundboard Edition
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        const soundList = [
+            { name: 'La 33', emoji: '🏎️', url: 'https://archive.org/download/la33_20260414/la33.mp3' },
+            { name: 'SIXSEVEN', emoji: '🎧', url: 'https://archive.org/download/67_20260414/67.mp3' },
+            // URL corregida: Usamos la ruta directa al archivo MP3 del servidor de medios
+            { name: 'Antonio Lobato', emoji: '🎙️', url: 'https://ia800605.us.archive.org/15/items/antoniolobato/antoniolobato.mp3' },
+            { name: '¿Un piquito?', emoji: '💋', url: 'https://archive.org/download/unpiquito/unpiquito.mp3' },
+            { name: 'Carlos Sainz', emoji: '🌶️', url: 'https://archive.org/download/carlossainz/carlossainz.mp3' },
+            { name: 'Fernando Alonso', emoji: '🐐', url: 'https://archive.org/download/ohfernandoalonso/ohfernandoalonso.mp3' },
+            { name: 'Canales por Banda', emoji: '⚽', url: 'https://archive.org/download/canalesporlabanda/canalesporlabanda.mp3' },
+            { name: 'Momento Anthony', emoji: '🔥', url: 'https://archive.org/download/anthony_202604/anthony.mp3' },
+            { name: 'Iniesta de mi vida', emoji: '🏆', url: 'https://archive.org/download/iniesta_202604/iniesta.mp3' },
+            { name: 'Genio Iago Aspas', emoji: '🪄', url: 'https://archive.org/download/iago_20260414/Iago.mp3' },
+            { name: 'Banana Leclerc', emoji: '🍌', url: 'https://archive.org/download/banana_202604/banana.mp3' },
+            { name: 'Leakage of what?', emoji: '💧', url: 'https://archive.org/download/leakage_202604/leakage.mp3' },
+            { name: 'I am stupid', emoji: '🤡', url: 'https://archive.org/download/im_20260415/im.mp3' }
+        ];
+
+        const audioCache = {};
+        const grid = document.getElementById('soundGrid');
+        const volSlider = document.getElementById('masterVolume');
+        const volText = document.getElementById('volPercent');
+
+        soundList.forEach((sound, index) => {
+            const audio = new Audio();
+            // No asignamos src aquí para evitar que el navegador intente precargar todas las URLs a la vez
+            audio.preload = "none";
+            audioCache[index] = audio;
+
+            const btn = document.createElement('button');
+            btn.className = "sound-card group p-8 flex flex-col items-center justify-center min-h-[180px] text-center";
+            btn.innerHTML = `
+                <div class="progress-ring">
+                   <svg viewBox="0 0 36 36" class="w-full h-full text-yellow-400">
+                      <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="100, 100" />
+                   </svg>
+                </div>
+                <div class="play-icon text-4xl mb-4 transition-transform">${sound.emoji}</div>
+                <span class="font-bold text-sm uppercase tracking-wider text-white/90 group-hover:text-white transition-colors">${sound.name}</span>
+            `;
+
+            btn.onclick = () => playSound(index, btn);
+            
+            audio.onplay = () => {
+                btn.classList.add('playing');
+                btn.classList.remove('loading-pulse');
+            };
+            audio.onended = () => btn.classList.remove('playing');
+            audio.onpause = () => btn.classList.remove('playing');
+            
+            audio.onerror = () => {
+                btn.classList.remove('playing', 'loading-pulse');
+                btn.classList.add('error-btn');
+                console.warn(`Error en audio: ${sound.name}`);
+            };
+
+            grid.appendChild(btn);
+        });
+
+        async function playSound(index, element) {
+            const audio = audioCache[index];
+            const soundData = soundList[index];
+            
+            if (!audio.paused) {
+                audio.pause();
+                audio.currentTime = 0;
+                return;
+            }
+
+            // Aplicar volumen
+            audio.volume = volSlider.value;
+            element.classList.add('loading-pulse');
+
+            try {
+                // Si el audio no tiene src o falló antes, lo asignamos de nuevo
+                if (!audio.src || audio.error) {
+                    audio.src = soundData.url;
+                    audio.load();
+                }
+                
+                audio.currentTime = 0;
+                await audio.play();
+            } catch (err) {
+                console.error(`Fallo en ${soundData.name}:`, err);
+                element.classList.remove('loading-pulse');
+                element.classList.add('error-btn');
+            }
+        }
+
+        function stopAll() {
+            Object.values(audioCache).forEach(audio => {
+                audio.pause();
+                audio.currentTime = 0;
+            });
+        }
+
+        volSlider.oninput = (e) => {
+            const val = e.target.value;
+            volText.innerText = Math.round(val * 100) + "%";
+            Object.values(audioCache).forEach(audio => {
+                audio.volume = val;
+            });
+        };
+    </script>
+</body>
+</html>
